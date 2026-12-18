@@ -35,7 +35,7 @@ Python on the backend, because the media and ML tooling (face detection, embeddi
 | Media | ExifTool, Pillow, ffmpeg/ffprobe, PySceneDetect, imagehash | Metadata, frames, perceptual hashes |
 | Faces | Pluggable backend: dlib ResNet model by default, InsightFace optional | See licensing note below |
 | Web app | React + TypeScript + Vite, TanStack Query, Cytoscape.js (graph), MapLibre (map) | Investigation board, relationship graph, location map |
-| Auth | Local accounts with Argon2id + TOTP; OIDC for teams | Solo works offline; teams plug into their identity provider |
+| Auth | Passkeys (WebAuthn) as the main sign-in, password (Argon2id) + TOTP as fallback; OIDC for teams | Solo works offline; teams plug into their identity provider |
 | License | Apache-2.0 | Permissive and easy for teams and companies to adopt. GPL tools such as Blackbird run as separate processes and are never imported |
 
 **Face model licensing matters for an open source release.** InsightFace’s code is MIT, but its pretrained models are for non-commercial research only, and its `buffalo_l` pack needs a license by email ([InsightFace README](https://github.com/deepinsight/insightface)). dlib’s face detector and recognition models are released into the public domain ([dlib-models](https://github.com/davisking/dlib-models)). So Reaper ships with dlib as the default and lets an operator switch in InsightFace or another model they have rights to, through a `FaceBackend` interface. Embeddings from different models are never compared with each other.
@@ -81,6 +81,8 @@ People and companies are shared entities that investigations reference, and ever
 | `investigation_member` | Who can see a case | `investigation_id`, `user_id`, `role` (owner, editor, viewer) |
 | `investigation_entity` | Which people and companies are in a case | `investigation_id`, `entity_id`, `role_in_case` (subject, associate, witness, other) |
 | `user` / `team` | Accounts | `email`, `password_hash` (Argon2id), `totp_secret_enc`, `is_admin`, `oidc_subject` |
+
+**Passkeys** live in `webauthn_credential`: `user_id`, `credential_id` (unique), `public_key`, `sign_count`, `transports`, `aaguid` (authenticator model), `backup_eligible`, `backed_up` (synced passkey), `nickname`, `created_at`, `last_used_at`. A user can hold several. Only public keys are stored, so a database leak gives an attacker nothing to sign in with.
 
 ### People and companies
 
@@ -218,6 +220,17 @@ The investigation is the security boundary: you see a person, file, face or fact
 - Cross-investigation face search and entity lookup return only results from cases the user belongs to.
 - Solo mode is the same model with one owner, so nothing changes when a team arrives.
 
+### Sign-in and passkeys
+
+Passkeys are the recommended sign-in: phishing-resistant, nothing to steal from the server, and they count as two factors on their own. The backend uses the [`webauthn`](https://pypi.org/project/webauthn) Python library (BSD-3-Clause, 3.0.1 released Sep 2026), and the web app uses SimpleWebAuthn’s browser helpers.
+
+- **Methods.** Passkey alone, or password plus TOTP. Teams can add OIDC; passkeys still work for break-glass admin accounts.
+- **Admin policy.** Allow passkeys (default on), require passkeys for admins, require passkeys for everyone, and whether synced passkeys (iCloud Keychain, Google Password Manager, 1Password) are allowed or only device-bound security keys such as YubiKeys.
+- **Enrolment.** Offered right after first sign-in; each user manages their passkeys under Account, with nicknames and last-used times. Removing the last sign-in method is blocked.
+- **Recovery.** One-time recovery codes at enrolment, plus an admin-issued, single-use reset link that expires in 24 hours. Every reset is audited.
+- **Hosting.** WebAuthn only works over HTTPS (or `localhost`), and passkeys are bound to the hostname. Solo installs use `localhost`; the Proxmox team install needs a fixed hostname with a TLS certificate (for example Caddy with an internal CA or Let’s Encrypt), and changing that hostname later means re-enrolling passkeys.
+- **Re-authentication.** Revealing special-category data, exporting a dossier and erasing a person ask for a fresh passkey or TOTP check.
+
 ### Encryption at rest
 
 Envelope encryption: a key-encryption key (KEK) wraps per-investigation and per-person data keys (DEKs), and each blob gets its own DEK.
@@ -234,7 +247,7 @@ Every read of a dossier, reveal, export, face search, confirmation, collector ru
 
 ### Other basics
 
-TOTP for every account, sessions bound to secure HTTP-only cookies, CSRF protection, a strict Content Security Policy, uploads parsed only in workers, and a dependency and container scan in CI.
+Passkeys or TOTP on every account, sessions bound to secure HTTP-only cookies, CSRF protection, a strict Content Security Policy, uploads parsed only in workers, and a dependency and container scan in CI.
 
 ## Privacy, retention and erasure
 

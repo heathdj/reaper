@@ -22,8 +22,9 @@ Access control, encryption at rest, the audit log and per-person erasure (BIPA/G
 | First collectors | DNS and WHOIS, certificate transparency, company registries, Wayback Machine, web capture, Blackbird |
 | Blackbird | GPL-3.0, so it runs as a separate, separately installed process; Reaper never imports or bundles it |
 | Video limits | Admin setting, 5 minute default, with a recommendation from a worker hardware benchmark |
+| Sign-in | Passkeys (WebAuthn) recommended; password + TOTP fallback; OIDC optional for teams. Team install needs a fixed HTTPS hostname |
 | Face model | dlib (public domain models) by default; InsightFace or others optional where the operator holds rights |
 
 ## Mockup
 
-[docs/mockup/index.html](mockup/index.html) is a clickable front-end mock-up (open it in a browser). It covers the case overview, person dossier, face review queue, media ingest, collectors (including Blackbird) and admin settings. All data in it is fictional sample data.
+[docs/mockup/index.html](mockup/index.html) is a clickable front-end mock-up (open it in a browser). It covers the passkey sign-in screen, the case overview, person dossier, face review queue, media ingest, collectors (including Blackbird) and admin settings (including passkey policy). All data in it is fictional sample data.

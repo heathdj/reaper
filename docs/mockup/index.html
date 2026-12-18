@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reaper web app mockup</title>
-<meta name="claude:search" content="A clickable mock-up of Reaper, an open source investigation app. It shows a case overview with a relationship graph, a person dossier, a face match review queue, media ingest, collectors and admin settings. It looks like a shipped desktop web app with a sidebar, stone and white panels and a brick red accent. Also called an OSINT case management UI prototype.">
+<meta name="claude:search" content="A clickable mock-up of Reaper, an open source investigation app. It shows a passkey sign-in screen, a case overview with a relationship graph, a person dossier, a face match review queue, media ingest, collectors and admin settings. It looks like a shipped desktop web app with a sidebar, stone and white panels and a brick red accent. Also called an OSINT case management UI prototype.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
 <style>
@@ -93,10 +93,21 @@ svg text{font-family:"Schibsted Grotesk",system-ui,sans-serif}
 .switch{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
 .switch input{width:22px;min-height:22px;accent-color:var(--acc)}
 .note{font-size:13px;color:var(--mute)}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--side);color:#fff;padding:10px 12px 10px 16px;border-radius:10px;display:none;align-items:center;gap:12px;z-index:20;max-width:calc(100% - 32px)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--side);color:#fff;padding:10px 12px 10px 16px;border-radius:10px;display:none;align-items:center;gap:12px;z-index:40;max-width:calc(100% - 32px)}
 .toast.on{display:flex}
 .toast button{background:none;border-color:#555;color:#fff;min-height:34px}
 .scroll{overflow-x:auto}
+.login{position:fixed;inset:0;z-index:30;display:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--bg)}
+.login.on{display:grid}
+.login .art{background:var(--side);color:#eeeae4;padding:clamp(24px,5vw,64px);display:flex;flex-direction:column;justify-content:space-between}
+.login .art h1{color:#fff;font-size:clamp(32px,4vw,52px);max-width:12ch}
+.login .art p{color:#cfc8bd;max-width:40ch}
+.login form{align-self:center;justify-self:center;width:min(400px,100% - 32px);display:flex;flex-direction:column;gap:12px}
+.login form .pri{min-height:52px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.pk{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.pk:last-child{border:0}.pk div{flex:1}
+@media(max-width:900px){.login{grid-template-columns:minmax(0,1fr);overflow:auto}.login .art{min-height:auto}}
 @media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}nav.side{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:8px}nav.side a{flex:none}.brand{padding:4px 8px}.case{display:none}.grid,.dossier{grid-template-columns:minmax(0,1fr)}.match{grid-template-columns:minmax(0,1fr)}header.top{position:static}.me span{display:none}}
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.set{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -112,6 +123,7 @@ svg text{font-family:"Schibsted Grotesk",system-ui,sans-serif}
   <a href="#media" data-v="media">Media</a>
   <a href="#collectors" data-v="collectors">Collectors</a>
   <a href="#admin" data-v="admin">Admin</a>
+  <a href="#login" data-v="login">Sign-in screen</a>
   <div class="case">Current investigation<b>Operation Lantern</b>Owner · 3 members</div>
 </nav>
 <main>
@@ -258,12 +270,22 @@ svg text{font-family:"Schibsted Grotesk",system-ui,sans-serif}
       <div class="set"><label for="rate"><b>Frames sampled per second of video</b><span>Plus every scene cut</span></label><select id="rate"><option value="0.5">1 every 2 s</option><option value="1" selected>1 per second</option><option value="2">2 per second</option></select></div>
       <div class="set"><label for="target"><b>Target processing time</b><span>How long one video may take</span></label><select id="target"><option value="5">5 minutes</option><option value="10" selected>10 minutes</option><option value="30">30 minutes</option></select></div>
       <div class="switch"><label for="trim"><b>Trim long videos instead of refusing</b></label><input type="checkbox" id="trim"></div>
+      <h2 style="margin-top:20px">Sign-in</h2>
+      <div class="switch"><label for="pkallow"><b>Allow passkeys</b><br><span class="note">Recommended: phishing-resistant, no shared secret on the server</span></label><input type="checkbox" id="pkallow" checked></div>
+      <div class="set"><label for="pkreq"><b>Require passkeys for</b><span>Others may use password + authenticator code</span></label><select id="pkreq"><option>Nobody</option><option selected>Admins</option><option>Everyone</option></select></div>
+      <div class="switch"><label for="pksync"><b>Allow synced passkeys</b><br><span class="note">iCloud Keychain, Google Password Manager, 1Password. Off: security keys only</span></label><input type="checkbox" id="pksync" checked></div>
+      <div class="switch"><label for="oidc"><b>Single sign-on (OIDC)</b><br><span class="note">For teams with an identity provider</span></label><input type="checkbox" id="oidc"></div>
       <h2 style="margin-top:20px">Privacy</h2>
       <div class="switch"><label for="faceon"><b>Face recognition</b><br><span class="note">Each investigation must still record a purpose and legal basis</span></label><input type="checkbox" id="faceon" checked></div>
       <div class="switch"><label for="xcase"><b>Allow cross-case face search</b><br><span class="note">Off: matches stay inside one investigation</span></label><input type="checkbox" id="xcase"></div>
     </div>
     <div style="display:flex;flex-direction:column;gap:20px">
       <div class="rec"><p style="margin:0 0 8px">Recommended maximum for this worker</p><b id="recv">8 min</b><p id="recwhy"></p></div>
+      <div class="card"><h2>Your passkeys</h2>
+        <div id="pks"></div>
+        <button style="margin-top:10px" id="addpk">Add a passkey</button>
+        <p class="note">8 recovery codes left · Sample data.</p>
+      </div>
       <div class="card"><h2>Worker benchmark</h2>
         <ul class="feed">
           <li><time>Speed</time><span><b>0.8 frames/s</b> detect and embed</span></li>
@@ -278,6 +300,23 @@ svg text{font-family:"Schibsted Grotesk",system-ui,sans-serif}
 </section>
 </main>
 </div>
+<section class="login" id="v-login" aria-label="Sign in">
+  <div class="art">
+    <div class="brand" style="padding:0"><svg width="30" height="30" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#c8371e"/><path d="M7 17c3-7 9-9 13-9-4 2-6 5-7 10" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>Reaper</div>
+    <div><h1>Sign in to your investigations</h1><p>Every sign-in, reveal and export is recorded in the audit log.</p></div>
+    <p class="note" style="color:#a69f95">reaper.lab.example · self-hosted</p>
+  </div>
+  <form id="loginform">
+    <h2 style="font-size:24px;margin:0">Welcome back</h2>
+    <button class="pri" type="button" id="pkbtn"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6 1.5 0 2.8.3 3.8.9"/><circle cx="18" cy="14" r="3"/><path d="M18 17v5m0-2h2"/></svg>Sign in with a passkey</button>
+    <p class="note" style="margin:0;text-align:center">Touch ID, Windows Hello, your phone or a security key</p>
+    <div class="or">or use a password</div>
+    <input id="lemail" type="email" placeholder="Email" aria-label="Email" autocomplete="username webauthn">
+    <input id="lpass" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password">
+    <button type="submit">Continue to authenticator code</button>
+    <a href="#case" class="note" style="text-align:center">Lost your passkey? Use a recovery code</a>
+  </form>
+</section>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Undo</button></div>
 
 <script>
@@ -288,7 +327,7 @@ const face=(hue,size,seed)=>`<svg width="${size}" height="${size}" viewBox="0 0 
 
 /* routing */
 const views=['case','person','review','media','collectors','admin'];
-function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'case';for(const x of views){$('v-'+x).classList.toggle('on',x===v)}document.querySelectorAll('nav.side a').forEach(a=>a.classList.toggle('on',a.dataset.v===v))}
+function route(){const h=location.hash.slice(1);$('v-login').classList.toggle('on',h==='login');const v=views.includes(h)?h:'case';for(const x of views){$('v-'+x).classList.toggle('on',x===v)}document.querySelectorAll('nav.side a').forEach(a=>a.classList.toggle('on',a.dataset.v===(h==='login'?'login':v)))}
 addEventListener('hashchange',route);route();
 document.querySelectorAll('.tabs').forEach(t=>t.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;t.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}));
 
@@ -345,6 +384,16 @@ $('bbform').addEventListener('submit',e=>{e.preventDefault();drawBB($('bbuser').
 $('bbres').addEventListener('click',e=>{const i=e.target.dataset.c;if(i==null)return;e.target.replaceWith(Object.assign(document.createElement('span'),{className:'chip c-ok',textContent:'Accepted'}));toast(`${bb[i][1].length} usernames added to Tomas Veld`)});
 const colls=[['Blackbird','Usernames and email',true],['DNS and WHOIS','Domains',true],['Certificate transparency','Domains',true],['Companies House','UK companies',true],['OpenCorporates','Companies',false],['Wayback Machine','URLs',true],['Web capture','URLs',true]];
 $('colls').innerHTML=colls.map((c,i)=>`<div class="switch"><label for="col${i}"><b>${esc(c[0])}</b><br><span class="note">${esc(c[1])}</span></label><input type="checkbox" id="col${i}" ${c[2]?'checked':''}></div>`).join('');
+
+/* passkeys */
+let pks=[['MacBook Pro · Touch ID','Synced · iCloud Keychain','Today 08:02'],['YubiKey 5C','Security key','Dec 9']];
+function drawPk(){$('pks').innerHTML=pks.map((k,i)=>`<div class="pk"><div><b>${esc(k[0])}</b><br><span class="note">${esc(k[1])} · last used ${esc(k[2])}</span></div><button class="ghost" data-k="${i}" ${pks.length<2?'disabled title="Your only passkey"':''}>Remove</button></div>`).join('')}
+drawPk();
+$('pks').addEventListener('click',e=>{const i=e.target.dataset.k;if(i==null)return;const [k]=pks.splice(i,1);drawPk();toast(`Removed ${k[0]} · audit logged`,()=>{pks.splice(i,0,k);drawPk()})});
+$('addpk').addEventListener('click',()=>{pks.push(['iPhone 16','Synced · iCloud Keychain','just now']);drawPk();toast('Passkey added · mock-up only')});
+$('pkbtn').addEventListener('click',()=>{location.hash='case';toast('Signed in with passkey · mock-up only')});
+$('loginform').addEventListener('submit',e=>{e.preventDefault();toast('Next step: 6-digit authenticator code · mock-up only')});
+['pkallow','pksync','oidc','pkreq'].forEach(id=>$(id).addEventListener('change',()=>toast('Setting saved · audit logged')));
 
 /* admin recommendation */
 const fps=0.8;
