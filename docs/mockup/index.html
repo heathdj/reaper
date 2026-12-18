@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reaper web app mockup</title>
+<meta name="claude:search" content="A clickable mock-up of Reaper, an open source investigation app. It shows a case overview with a relationship graph, a person dossier, a face match review queue, media ingest, collectors and admin settings. It looks like a shipped desktop web app with a sidebar, stone and white panels and a brick red accent. Also called an OSINT case management UI prototype.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#211e1b);--ink:light-dark(#141210,#eeeae4);--mute:light-dark(#6b655d,#a69f95);--line:light-dark(#d6d1c9,#36312c);--acc:#c8371e;--accs:light-dark(#fbe7e2,#3a1d16);--ok:light-dark(#1f6b3a,#7fd19b);--oks:light-dark(#e3f1e7,#17301f);--warn:light-dark(#8a5a00,#f0c060);--warns:light-dark(#fbf0d9,#33280f);--side:light-dark(#141210,#0f0d0b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;min-height:40px;padding:0 14px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button.ghost{background:none}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,select{font-size:16px;border:1px solid var(--line);background:var(--panel);border-radius:8px;min-height:42px;padding:0 12px}
+a{color:inherit}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
+nav.side{background:var(--side);color:#eeeae4;padding:18px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;padding:4px 10px 18px}
+.brand svg{flex:none}
+nav.side a{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:8px;text-decoration:none;color:#cfc8bd;min-height:44px}
+nav.side a:hover{background:#26221e;color:#fff}
+nav.side a.on{background:#2e2924;color:#fff;box-shadow:inset 3px 0 0 var(--acc)}
+.badge{background:var(--acc);color:#fff;border-radius:99px;font-size:12px;font-weight:600;padding:1px 8px}
+.case{margin-top:auto;border-top:1px solid #2e2924;padding:14px 12px 0;font-size:13px;color:#a69f95}
+.case b{display:block;color:#eeeae4;font-size:14px}
+main{display:flex;flex-direction:column;min-height:100vh}
+header.top{display:flex;gap:12px;align-items:center;padding:14px clamp(16px,3vw,32px);border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+header.top input{flex:1;max-width:560px}
+.me{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.av{border-radius:50%;flex:none;display:block}
+.view{display:none;padding:clamp(16px,3vw,32px);gap:20px;flex-direction:column}
+.view.on{display:flex}
+h1{font-size:clamp(28px,3.2vw,40px);line-height:1.05;margin:0;font-weight:700}
+h2{font-size:18px;margin:0 0 12px;font-weight:600}
+.sub{color:var(--mute);margin:6px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;gap:20px;grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.stats div{background:var(--panel);padding:14px 18px}
+.stats b{display:block;font-size:30px;line-height:1.1}
+.stats span{color:var(--mute);font-size:13px}
+.stats .hot b{color:var(--acc)}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:500;white-space:nowrap}
+.c-ok{background:var(--oks);color:var(--ok)}.c-sug{background:var(--warns);color:var(--warn)}.c-acc{background:var(--accs);color:var(--acc)}.c-mute{background:var(--bg);color:var(--mute)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.mask{font-family:ui-monospace,Menlo,monospace;font-size:14px}
+.link{background:none;border:0;padding:0;min-height:0;color:var(--acc);font-weight:600;text-decoration:underline}
+.feed{list-style:none;margin:0;padding:0;font-size:14px}
+.feed li{padding:9px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px}
+.feed li:last-child{border:0}
+.feed time{color:var(--mute);font-size:13px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border:0;border-radius:0;background:none;border-bottom:2px solid transparent;color:var(--mute);flex:none}
+.tabs button.on{border-bottom-color:var(--acc);color:var(--ink);font-weight:600}
+svg text{font-family:"Schibsted Grotesk",system-ui,sans-serif}
+.graph{width:100%;height:auto;display:block}
+.dossier{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px}
+.who{display:flex;gap:18px;align-items:center}
+.faces{display:flex;gap:8px;flex-wrap:wrap}
+.faces svg{border-radius:8px}
+.queue{display:grid;gap:16px}
+.match{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:18px;align-items:center}
+.vs{display:flex;align-items:center;gap:10px}
+.score{font-size:13px;color:var(--mute)}
+.meter{height:6px;border-radius:3px;background:var(--bg);overflow:hidden;margin-top:6px;width:160px;max-width:100%}
+.meter i{display:block;height:100%;background:var(--ok)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:28px;text-align:center;color:var(--mute);background:var(--panel)}
+.drop b{color:var(--ink);display:block;font-size:18px}
+.steps{display:flex;gap:4px;flex-wrap:wrap}
+.steps span{font-size:12px;padding:2px 8px;border-radius:6px;background:var(--bg);color:var(--mute)}
+.steps span.d{background:var(--oks);color:var(--ok)}
+.steps span.r{background:var(--warns);color:var(--warn)}
+.cat{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.cat:last-child{border:0}
+.sites{color:var(--mute);font-size:14px}
+.set{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:10px 16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.set label b{display:block}.set label span{color:var(--mute);font-size:14px}
+.rec{background:var(--side);color:#eeeae4;border-radius:12px;padding:20px}
+.rec b{font-size:44px;line-height:1;display:block;color:#fff}
+.rec p{color:#cfc8bd;margin:8px 0 0;font-size:14px}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.switch input{width:22px;min-height:22px;accent-color:var(--acc)}
+.note{font-size:13px;color:var(--mute)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--side);color:#fff;padding:10px 12px 10px 16px;border-radius:10px;display:none;align-items:center;gap:12px;z-index:20;max-width:calc(100% - 32px)}
+.toast.on{display:flex}
+.toast button{background:none;border-color:#555;color:#fff;min-height:34px}
+.scroll{overflow-x:auto}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}nav.side{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:8px}nav.side a{flex:none}.brand{padding:4px 8px}.case{display:none}.grid,.dossier{grid-template-columns:minmax(0,1fr)}.match{grid-template-columns:minmax(0,1fr)}header.top{position:static}.me span{display:none}}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.set{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="app">
+<nav class="side" aria-label="Main">
+  <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#c8371e"/><path d="M7 17c3-7 9-9 13-9-4 2-6 5-7 10" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>Reaper</div>
+  <a href="#case" data-v="case">Case overview</a>
+  <a href="#person" data-v="person">People</a>
+  <a href="#review" data-v="review">Review queue <span class="badge" id="qcount">3</span></a>
+  <a href="#media" data-v="media">Media</a>
+  <a href="#collectors" data-v="collectors">Collectors</a>
+  <a href="#admin" data-v="admin">Admin</a>
+  <div class="case">Current investigation<b>Operation Lantern</b>Owner · 3 members</div>
+</nav>
+<main>
+<header class="top">
+  <input id="search" type="search" placeholder="Search people, companies, usernames, files" aria-label="Search">
+  <div class="me"><span>Analyst</span><svg class="av" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="17" fill="#6b655d"/><text x="17" y="22" text-anchor="middle" font-size="14" fill="#fff" font-weight="600">DH</text></svg></div>
+</header>
+
+<!-- CASE OVERVIEW -->
+<section class="view" id="v-case">
+  <div class="row" style="justify-content:space-between">
+    <div><h1>Operation Lantern</h1><p class="sub">Purpose: due diligence on Meridian Shipping Ltd before acquisition · Opened Dec 2, 2026 · Retain until Jun 30, 2027</p></div>
+    <div class="row"><button class="ghost">Export</button><button class="pri">Add evidence</button></div>
+  </div>
+  <div class="stats">
+    <div><b>14</b><span>People</span></div>
+    <div><b>6</b><span>Companies</span></div>
+    <div><b>238</b><span>Evidence items</span></div>
+    <div class="hot"><b id="pend">12</b><span>Suggestions to review</span></div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <div class="tabs" role="tablist"><button class="on">Graph</button><button>Map</button><button>Timeline</button><button>Evidence</button></div>
+      <svg class="graph" viewBox="0 0 640 380" role="img" aria-label="Relationship graph for the case">
+        <g stroke="var(--line)" stroke-width="2" fill="none">
+          <line x1="320" y1="190" x2="150" y2="100"/><line x1="320" y1="190" x2="490" y2="100"/><line x1="320" y1="190" x2="320" y2="320"/>
+          <line x1="150" y1="100" x2="90" y2="250"/><line x1="490" y1="100" x2="560" y2="260"/><line x1="150" y1="100" x2="490" y2="100" stroke="var(--acc)" stroke-dasharray="6 5"/>
+          <line x1="320" y1="320" x2="560" y2="260"/>
+        </g>
+        <g font-size="12" fill="var(--mute)">
+          <text x="210" y="134">director of</text><text x="400" y="134">shareholder of</text><text x="326" y="262">employee of</text>
+          <text x="320" y="92" text-anchor="middle" fill="var(--acc)">co-appears · 4 photos</text>
+          <text x="96" y="178">family</text><text x="530" y="182">owns</text><text x="440" y="300">shares address</text>
+        </g>
+        <g><rect x="262" y="164" width="116" height="52" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/><text x="320" y="187" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">Meridian Shipping</text><text x="320" y="204" text-anchor="middle" font-size="11" fill="var(--mute)">Company · subject</text></g>
+        <g><rect x="440" y="234" width="120" height="52" rx="8" fill="var(--panel)" stroke="var(--mute)" stroke-width="1.5"/><text x="500" y="257" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">Blue Pier Holdings</text><text x="500" y="274" text-anchor="middle" font-size="11" fill="var(--mute)">Company</text></g>
+        <g><circle cx="150" cy="100" r="30" fill="#b9a27e"/><circle cx="150" cy="92" r="10" fill="#fff" opacity=".85"/><path d="M132 118c4-12 32-12 36 0" fill="#fff" opacity=".85"/><text x="150" y="50" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">Mara Kessler</text></g>
+        <g><circle cx="490" cy="100" r="30" fill="#7e93b9"/><circle cx="490" cy="92" r="10" fill="#fff" opacity=".85"/><path d="M472 118c4-12 32-12 36 0" fill="#fff" opacity=".85"/><text x="490" y="50" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">Tomas Veld</text></g>
+        <g><circle cx="90" cy="250" r="24" fill="#a07eb9"/><circle cx="90" cy="244" r="8" fill="#fff" opacity=".85"/><path d="M76 264c3-10 25-10 28 0" fill="#fff" opacity=".85"/><text x="90" y="296" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">Ines Kessler</text></g>
+        <g><circle cx="320" cy="320" r="24" fill="#7eb99a"/><circle cx="320" cy="314" r="8" fill="#fff" opacity=".85"/><path d="M306 334c3-10 25-10 28 0" fill="#fff" opacity=".85"/><text x="320" y="366" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">Ruben Hale</text></g>
+      </svg>
+      <p class="note">Dashed red edge: suggested from photos, not yet confirmed. Sample data.</p>
+    </div>
+    <div class="card">
+      <h2>Recent activity</h2>
+      <ul class="feed">
+        <li><time>13:02</time><span>Blackbird found 9 accounts for <b>tveld</b> · 9 suggestions</span></li>
+        <li><time>12:48</time><span>Video <b>dock_walkthrough.mp4</b> processed · 3 face tracks</span></li>
+        <li><time>12:40</time><span>You confirmed face → <b>Mara Kessler</b></span></li>
+        <li><time>11:15</time><span>Duplicate skipped: <b>IMG_4471.jpg</b> already in this case</span></li>
+        <li><time>10:52</time><span>Companies House: 2 officers added to <b>Meridian Shipping</b></span></li>
+        <li><time>09:30</time><span>Sensitive value revealed by you · audit logged</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- PERSON DOSSIER -->
+<section class="view" id="v-person">
+  <div class="row" style="justify-content:space-between">
+    <div class="who">
+      <svg class="av" width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="42" fill="#b9a27e"/><circle cx="42" cy="34" r="14" fill="#fff" opacity=".85"/><path d="M18 70c6-18 42-18 48 0" fill="#fff" opacity=".85"/></svg>
+      <div><h1>Mara Kessler</h1><p class="sub">Person · Subject in Operation Lantern · Also in 1 other case you can see</p></div>
+    </div>
+    <div class="row"><button class="ghost">Export dossier</button><button class="ghost">Erase person</button><button class="pri">Add fact</button></div>
+  </div>
+  <div class="dossier">
+    <div class="card">
+      <div class="tabs"><button class="on">Facts</button><button>Relationships</button><button>Media</button><button>Timeline</button><button>Notes</button></div>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th>Type</th><th>Value</th><th>Source</th><th>Status</th></tr></thead>
+        <tbody id="facts"></tbody>
+      </table></div>
+      <p class="note">Masked values are encrypted at rest; revealing one is written to the audit log. Sample data.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <div class="card"><h2>Confirmed faces</h2><div class="faces" id="faces"></div><p class="note">7 faces across 5 photos and 1 video.</p></div>
+      <div class="card"><h2>Seen at</h2>
+        <ul class="feed">
+          <li><time>Nov 14</time><span>Port of Rotterdam, Maasvlakte · GPS</span></li>
+          <li><time>Oct 2</time><span>Hotel lobby, Antwerp · sign text (OCR), suggested</span></li>
+          <li><time>Aug 21</time><span>Hamburg Speicherstadt · GPS</span></li>
+        </ul>
+      </div>
+      <div class="card"><h2>Relationships</h2>
+        <ul class="feed">
+          <li><time>Officer</time><span>Director of <b>Meridian Shipping</b></span></li>
+          <li><time>Family</time><span>Sister of <b>Ines Kessler</b></span></li>
+          <li><time>Media</time><span>Co-appears with <b>Tomas Veld</b> <span class="chip c-sug">suggested</span></span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEW QUEUE -->
+<section class="view" id="v-review">
+  <div><h1>Review queue</h1><p class="sub">Nothing is linked to a person until you confirm it. Matches are searched within Operation Lantern only.</p></div>
+  <div class="queue" id="queue"></div>
+  <div class="card">
+    <h2>Unidentified groups</h2>
+    <p class="note" style="margin-top:-6px">Faces with no close match, grouped by similarity. Bystander faces are purged when the case closes.</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Group</th><th>Faces</th><th>Appears in</th><th></th></tr></thead>
+    <tbody id="groups"></tbody></table></div>
+  </div>
+</section>
+
+<!-- MEDIA -->
+<section class="view" id="v-media">
+  <div><h1>Media</h1><p class="sub">Photos and video are hashed on upload, so the same file is never stored twice.</p></div>
+  <label class="drop" for="file"><b>Drop photos or video here</b>JPEG, PNG, HEIC, MP4, MOV · videos up to 5 minutes (admin setting)<input id="file" type="file" multiple hidden></label>
+  <div class="card">
+    <h2>Processing</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>File</th><th>SHA-256</th><th>Pipeline</th><th>Result</th></tr></thead>
+    <tbody id="jobs"></tbody></table></div>
+    <p class="note">Sample data.</p>
+  </div>
+</section>
+
+<!-- COLLECTORS -->
+<section class="view" id="v-collectors">
+  <div><h1>Collectors</h1><p class="sub">Findings arrive as suggestions with their raw response kept as evidence.</p></div>
+  <div class="grid">
+    <div class="card">
+      <h2>Blackbird · username and email search</h2>
+      <form class="row" id="bbform"><input id="bbuser" value="tveld" aria-label="Username or email"><select id="bbtype" aria-label="Input type"><option>Username</option><option>Email</option></select><button class="pri" type="submit">Run</button></form>
+      <p class="note">Runs your local Blackbird install as a separate process · NSFW sites excluded · AI profiling off.</p>
+      <div id="bbres"></div>
+    </div>
+    <div class="card">
+      <h2>Installed</h2>
+      <div id="colls"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ADMIN -->
+<section class="view" id="v-admin">
+  <div><h1>Admin</h1><p class="sub">Deployment settings. Changing them is recorded in the audit log.</p></div>
+  <div class="grid">
+    <div class="card">
+      <h2>Video ingest</h2>
+      <div class="set"><label for="maxlen"><b>Maximum video length</b><span>Longer uploads are refused, or trimmed if allowed below</span></label><select id="maxlen"></select></div>
+      <div class="set"><label for="rate"><b>Frames sampled per second of video</b><span>Plus every scene cut</span></label><select id="rate"><option value="0.5">1 every 2 s</option><option value="1" selected>1 per second</option><option value="2">2 per second</option></select></div>
+      <div class="set"><label for="target"><b>Target processing time</b><span>How long one video may take</span></label><select id="target"><option value="5">5 minutes</option><option value="10" selected>10 minutes</option><option value="30">30 minutes</option></select></div>
+      <div class="switch"><label for="trim"><b>Trim long videos instead of refusing</b></label><input type="checkbox" id="trim"></div>
+      <h2 style="margin-top:20px">Privacy</h2>
+      <div class="switch"><label for="faceon"><b>Face recognition</b><br><span class="note">Each investigation must still record a purpose and legal basis</span></label><input type="checkbox" id="faceon" checked></div>
+      <div class="switch"><label for="xcase"><b>Allow cross-case face search</b><br><span class="note">Off: matches stay inside one investigation</span></label><input type="checkbox" id="xcase"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <div class="rec"><p style="margin:0 0 8px">Recommended maximum for this worker</p><b id="recv">8 min</b><p id="recwhy"></p></div>
+      <div class="card"><h2>Worker benchmark</h2>
+        <ul class="feed">
+          <li><time>Speed</time><span><b>0.8 frames/s</b> detect and embed</span></li>
+          <li><time>CPU</time><span>8 cores, no GPU detected</span></li>
+          <li><time>Run</time><span>Today 08:01 on worker media-1</span></li>
+        </ul>
+        <button style="margin-top:10px">Run benchmark again</button>
+        <p class="note">A GPU or a second worker raises the recommendation roughly in proportion. Sample figures.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+</div>
+<div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Undo</button></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const face=(hue,size,seed)=>`<svg width="${size}" height="${size}" viewBox="0 0 60 60" aria-hidden="true"><rect width="60" height="60" fill="hsl(${hue} 30% ${45+seed%3*6}%)"/><ellipse cx="30" cy="${26+seed%2*2}" rx="${11+seed%3}" ry="14" fill="#fff" opacity=".8"/><path d="M8 62c4-16 40-16 44 0" fill="#fff" opacity=".8"/></svg>`;
+
+/* routing */
+const views=['case','person','review','media','collectors','admin'];
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'case';for(const x of views){$('v-'+x).classList.toggle('on',x===v)}document.querySelectorAll('nav.side a').forEach(a=>a.classList.toggle('on',a.dataset.v===v))}
+addEventListener('hashchange',route);route();
+document.querySelectorAll('.tabs').forEach(t=>t.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;t.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}));
+
+/* toast */
+let undoFn=null,tt;
+function toast(msg,fn){$('tmsg').textContent=msg;undoFn=fn;$('undo').style.display=fn?'':'none';$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),5000)}
+$('undo').addEventListener('click',()=>{undoFn&&undoFn();$('toast').classList.remove('on')});
+
+/* facts */
+const facts=[
+ ['Name','Mara Kessler',null,'Companies House','ok'],
+ ['Alias','M. Kessler-Brandt',null,'Annual report 2024','ok'],
+ ['Date of birth','1981-03-14','••••-••-14','Companies House','ok'],
+ ['Email','m.kessler@meridian-ship.example','m•••••@meridian-ship.example','Web capture','ok'],
+ ['Phone','+31 10 555 0142','+31 •• ••• 0142','Collector: Blackbird','sug'],
+ ['Address','Westerkade 12, Rotterdam','•••••••• 12, Rotterdam','Analyst note','ok'],
+ ['Username','mkessler · Instagram',null,'Collector: Blackbird','sug'],
+ ['Employer','Meridian Shipping Ltd',null,'Companies House','ok']];
+$('facts').innerHTML=facts.map((f,i)=>`<tr><td>${esc(f[0])}</td><td>${f[2]?`<span class="mask" id="fv${i}">${esc(f[2])}</span> <button class="link" data-r="${i}">Reveal</button>`:esc(f[1])}</td><td>${esc(f[3])}</td><td>${f[4]==='ok'?'<span class="chip c-ok">Confirmed</span>':'<span class="chip c-sug">Suggested</span>'}</td></tr>`).join('');
+$('facts').addEventListener('click',e=>{const i=e.target.dataset.r;if(i==null)return;$('fv'+i).textContent=facts[i][1];e.target.remove();toast('Value revealed · written to the audit log')});
+$('faces').innerHTML=[0,1,2,3,4,5,6].map(i=>face(35,56,i)).join('');
+
+/* review queue */
+let queue=[
+ {id:1,src:'IMG_5120.jpg · harbour office',who:'Mara Kessler',hue:35,dist:.31},
+ {id:2,src:'dock_walkthrough.mp4 · 00:42 track',who:'Tomas Veld',hue:220,dist:.38},
+ {id:3,src:'linkedin_avatar.png · from Blackbird',who:'Ruben Hale',hue:150,dist:.44}];
+function drawQ(){
+ $('queue').innerHTML=queue.length?queue.map(q=>{const conf=Math.round((1-q.dist)*100);return `<div class="card match"><div>${face(q.hue,96,q.id+3)}<div class="note">New face</div></div><div class="vs">${face(q.hue,64,q.id)}${face(q.hue,64,q.id+1)}${face(q.hue,64,q.id+2)}</div><div><h2 style="margin:0">${esc(q.who)}?</h2><div class="note">${esc(q.src)}</div><div class="score">Similarity ${conf}% · distance ${q.dist.toFixed(2)} · dlib-resnet-v1</div><div class="meter"><i style="width:${conf}%"></i></div></div><div class="acts"><button class="pri" data-a="ok" data-id="${q.id}">Confirm</button><button data-a="no" data-id="${q.id}">Not them</button><button class="ghost" data-a="skip" data-id="${q.id}">Skip</button></div></div>`}).join(''):'<div class="card"><h2>All caught up</h2><p class="note">New suggestions appear here as media and collectors finish.</p></div>';
+ $('qcount').textContent=queue.length;$('pend').textContent=9+queue.length;
+}
+$('queue').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const i=queue.findIndex(q=>q.id==b.dataset.id);const [q]=queue.splice(i,1);drawQ();const m={ok:`Confirmed as ${q.who} · co-appearance links updated`,no:`Rejected · ${q.who} won't be suggested for this face again`,skip:'Skipped for now'}[b.dataset.a];toast(m,()=>{queue.splice(i,0,q);drawQ()})});
+drawQ();
+const groups=[['Unknown A',6,'3 photos, 1 video'],['Unknown B',3,'2 photos'],['Unknown C',2,'1 video']];
+$('groups').innerHTML=groups.map((g,i)=>`<tr><td><div class="row">${face(20+i*80,40,i)}${face(20+i*80,40,i+1)}<b>${esc(g[0])}</b></div></td><td>${g[1]}</td><td>${esc(g[2])}</td><td><button data-g="${i}">Create person</button></td></tr>`).join('');
+$('groups').addEventListener('click',e=>{const i=e.target.dataset.g;if(i==null)return;e.target.closest('tr').remove();toast(`New person created from ${groups[i][0]} · ${groups[i][1]} faces confirmed`)});
+
+/* media jobs */
+const P=['Dedupe','Metadata','OCR','Keyframes','Faces','Match'];
+const jobs=[
+ ['dock_walkthrough.mp4','9f2c…a71e',6,'3 face tracks · 2 suggestions'],
+ ['IMG_5120.jpg','41be…0c93',6,'GPS 51.95, 4.04 · 2 faces'],
+ ['IMG_4471.jpg','c07d…5512',1,'Duplicate: already in this case'],
+ ['warehouse_cam_02.mov','e18a…77f0',3,'Sampling 1 frame per second'],
+ ['screenshot_profile.png','2d94…b3c8',2,'Reading text']];
+$('jobs').innerHTML=jobs.map(j=>`<tr><td><b>${esc(j[0])}</b></td><td class="mask">${esc(j[1])}</td><td><div class="steps">${P.map((p,k)=>`<span class="${k<j[2]?'d':k===j[2]&&j[2]<6&&j[2]>1?'r':''}">${p}</span>`).join('')}</div></td><td>${j[2]===1?`<span class="chip c-mute">${esc(j[3])}</span>`:esc(j[3])}</td></tr>`).join('');
+$('file').addEventListener('change',e=>toast(`${e.target.files.length} file(s) queued · mock-up only`));
+
+/* collectors */
+const bb=[['Social',['Instagram','X','Mastodon','Reddit']],['Professional',['LinkedIn','GitHub']],['Gaming',['Steam','Twitch']],['Other',['Gravatar']]];
+function drawBB(name){$('bbres').innerHTML=`<p style="margin:14px 0 4px"><b>9 accounts found</b> for ${esc(name)} across 612 sites</p>`+bb.map((c,i)=>`<div class="cat"><div><b>${esc(c[0])}</b> <span class="chip c-sug">${c[1].length} suggested</span><div class="sites">${c[1].map(esc).join(' · ')}</div></div><button data-c="${i}">Accept all</button></div>`).join('')}
+drawBB('tveld');
+$('bbform').addEventListener('submit',e=>{e.preventDefault();drawBB($('bbuser').value||'tveld');toast('Blackbird run finished · mock-up results')});
+$('bbres').addEventListener('click',e=>{const i=e.target.dataset.c;if(i==null)return;e.target.replaceWith(Object.assign(document.createElement('span'),{className:'chip c-ok',textContent:'Accepted'}));toast(`${bb[i][1].length} usernames added to Tomas Veld`)});
+const colls=[['Blackbird','Usernames and email',true],['DNS and WHOIS','Domains',true],['Certificate transparency','Domains',true],['Companies House','UK companies',true],['OpenCorporates','Companies',false],['Wayback Machine','URLs',true],['Web capture','URLs',true]];
+$('colls').innerHTML=colls.map((c,i)=>`<div class="switch"><label for="col${i}"><b>${esc(c[0])}</b><br><span class="note">${esc(c[1])}</span></label><input type="checkbox" id="col${i}" ${c[2]?'checked':''}></div>`).join('');
+
+/* admin recommendation */
+const fps=0.8;
+$('maxlen').innerHTML=[1,2,3,5,10,15,20,30,60].map(m=>`<option value="${m}" ${m===5?'selected':''}>${m} minutes</option>`).join('');
+function rec(){const r=+$('rate').value,t=+$('target').value; const mins=Math.max(1,Math.floor(fps*t/r));
+ $('recv').textContent=mins+' min';
+ const cur=+$('maxlen').value;
+ $('recwhy').textContent=`At ${fps} frames/s and ${r} sampled frame${r===1?'':'s'} per second, a ${mins} minute video finishes in about ${t} minutes. ${cur>mins?`Your ${cur} minute limit is above this, so long videos will take longer.`:`Your ${cur} minute limit fits.`}`}
+['rate','target','maxlen'].forEach(id=>$(id).addEventListener('change',rec));rec();
+['faceon','xcase','trim'].forEach(id=>$(id).addEventListener('change',e=>toast('Setting saved · audit logged')));
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
